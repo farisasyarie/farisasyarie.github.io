@@ -1,1 +1,1 @@
-versi 11
+Aplikasi Portofolio dengan penyimpanan dalam bentuk file
