@@ -102,6 +102,29 @@
       "liveUrl": "https://youtu.be/Yrp_NYo5Sp0?si=KYQxgv4TcYduPvrq",
       "repoUrl": "",
       "theme": "taupe"
+    },
+    {
+      "id": "p1798562860390",
+      "title": "SMAN 3 Kuala Kapuas",
+      "category": "Web",
+      "year": "2025",
+      "role": "Frontend Developer",
+      "shortDesc": "Merupakan web landing page untuk situs resmi SMAN 3 Kuala Kapuas",
+      "summary": "Situs SMAN 3 Kuala Kapuas merupakan situs yang dibuat dengan tujuan landing page sebelum menuju situs web lainnya",
+      "tech": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "highlights": [
+        "SEO Responsive",
+        "Minimalis"
+      ],
+      "imageUrl": "",
+      "gallery": [],
+      "liveUrl": "https://sman3kualakapuas.sch.id",
+      "repoUrl": "",
+      "theme": "blue"
     }
   ],
   "timeline": [
