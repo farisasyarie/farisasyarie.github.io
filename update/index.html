@@ -2204,6 +2204,25 @@
           }
         }
 
+        if (!loaded && window.location.protocol === 'file:') {
+          const localJsData = await new Promise((resolve) => {
+            if (window.__PORTFOLIO_DATA__ && typeof window.__PORTFOLIO_DATA__ === 'object') {
+              resolve(window.__PORTFOLIO_DATA__);
+              return;
+            }
+            const s = document.createElement('script');
+            s.src = './portfolio-data.js';
+            s.async = true;
+            s.onload = () => resolve(window.__PORTFOLIO_DATA__ || null);
+            s.onerror = () => resolve(null);
+            document.head.appendChild(s);
+          });
+          if (localJsData) {
+            applyLoadedData(localJsData, './portfolio-data.js (lokal)');
+            loaded = true;
+          }
+        }
+
         if (!loaded) {
           throw new Error(lastError || 'File ./portfolio-data.json tidak dapat dijangkau dari server.');
         }
@@ -3760,8 +3779,8 @@
           `<head>\n  <base href="${escapeHtml(resolvedBaseHref)}" />`
         );
         previewHtml = previewHtml.replace(
-          /<\/body>/i,
-          `  ${openTag}\n${safeJson}\n  ${closeTag}\n</body>`
+          /<\/head>/i,
+          `  ${openTag}\n${safeJson}\n  ${closeTag}\n</head>`
         );
 
         const blob = new Blob([previewHtml], { type: 'text/html;charset=utf-8' });
