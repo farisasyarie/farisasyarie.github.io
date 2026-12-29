@@ -229,6 +229,15 @@
       overflow-x: hidden;
     }
 
+	#hero-intro,
+	#about-p1,
+	#about-p2,
+	#modal-summary,
+	.preserve-format {
+	  white-space: pre-wrap;
+	  overflow-wrap: break-word;
+	}
+
     /* Tekstur grid titik sangat halus di latar belakang */
     .bg-smoked-grid {
       background-image: radial-gradient(var(--border-subtle) 1px, transparent 1px);
@@ -2314,7 +2323,7 @@
                   <div class="font-pixel text-[10px] text-muted mb-1">${escapeHtml(item.period)}</div>
                   <h4 class="text-base sm:text-lg font-bold text-main leading-snug">${escapeHtml(item.title)}</h4>
                   <div class="text-sm font-medium text-muted mb-1.5">${escapeHtml(item.org)}</div>
-                  <p class="text-sm text-muted leading-[1.7]">${escapeHtml(item.desc)}</p>
+                  <p class="text-sm text-muted leading-[1.7] whitespace-pre-wrap">${escapeHtml(item.desc)}</p>
                 </article>`
               )
               .join('')
@@ -2624,7 +2633,7 @@
                 </div>
 
                 <h3 class="text-lg font-bold text-main mb-2 leading-snug">${escapeHtml(p.title)}</h3>
-                <p class="text-sm text-muted leading-[1.65] mb-5 flex-1">${escapeHtml(p.shortDesc)}</p>
+                <p class="text-sm text-muted leading-[1.65] mb-5 flex-1 whitespace-pre-wrap">${escapeHtml(p.shortDesc)}</p>
 
                 <div class="flex flex-wrap gap-1.5 mb-5">${tags}</div>
 
