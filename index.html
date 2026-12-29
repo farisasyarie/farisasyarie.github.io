@@ -9,7 +9,6 @@
   <meta property="og:title" content="Faris Asy&#39;arie — Portfolio" />
   <meta property="og:description" content="Website Portofolio dari seorang Bapak-bapak Keren" />
   <meta property="og:image" content="https://raw.githubusercontent.com/farisasyarie/farisasyarie.github.io/img/thumbnail.png" />
-
   <title>Faris Asy&#39;arie — Portfolio</title>
   <script>
     (function () {
@@ -1544,11 +1543,6 @@
 
     let searchQuery = '';
 
-    const DATA_JSON_CANDIDATES = [
-      './update/portfolio-data.json',
-      '/update/portfolio-data.json',
-    ];
-
     function normalizePortfolioPayload(parsed) {
       if (!parsed || typeof parsed !== 'object') return { ...FALLBACK_DATA };
       return {
@@ -1573,35 +1567,160 @@
       };
     }
 
+    function getPortfolioJsonCandidates() {
+      const pathname = window.location.pathname || '/';
+      const list = [];
+      const add = (rel) => {
+        try {
+          const u = new URL(rel, window.location.href);
+          u.search = '';
+          u.hash = '';
+          if (!list.includes(u.href)) list.push(u.href);
+        } catch (e) {
+          if (!list.includes(rel)) list.push(rel);
+        }
+      };
+
+      // Menangani URL subfolder tanpa trailing slash (misal /repo atau /portfolio-farisasyarie)
+      if (pathname !== '/' && !pathname.endsWith('/') && !/\.html?$/i.test(pathname)) {
+        const cleanPath = pathname.replace(/\/+$/, '');
+        add(cleanPath + '/update/portfolio-data.json');
+        add(cleanPath + '/portfolio-data.json');
+      }
+      add('./update/portfolio-data.json');
+      add('update/portfolio-data.json');
+      add('/update/portfolio-data.json');
+      add('./portfolio-data.json');
+      add('/portfolio-data.json');
+      return list;
+    }
+
+    function parsePortfolioJsonText(rawText) {
+      const clean = String(rawText || '').replace(/^\uFEFF/, '').trim();
+      if (!clean || clean[0] !== '{') return null;
+      const parsed = JSON.parse(clean);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      if (!('name' in parsed || 'brand' in parsed || 'projects' in parsed)) return null;
+      return parsed;
+    }
+
+    function loadJsonViaXhr(url) {
+      return new Promise((resolve) => {
+        try {
+          const xhr = new XMLHttpRequest();
+          xhr.open('GET', url, true);
+          xhr.onload = () => {
+            if (xhr.status === 0 || (xhr.status >= 200 && xhr.status < 300)) {
+              try {
+                resolve(parsePortfolioJsonText(xhr.responseText));
+                return;
+              } catch (e) {}
+            }
+            resolve(null);
+          };
+          xhr.onerror = () => resolve(null);
+          xhr.send();
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    function loadScriptDataFallback(src) {
+      return new Promise((resolve) => {
+        if (window.__PORTFOLIO_DATA__ && typeof window.__PORTFOLIO_DATA__ === 'object') {
+          resolve(window.__PORTFOLIO_DATA__);
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve(
+          window.__PORTFOLIO_DATA__ && typeof window.__PORTFOLIO_DATA__ === 'object'
+            ? window.__PORTFOLIO_DATA__
+            : null
+        );
+        s.onerror = () => resolve(null);
+        document.head.appendChild(s);
+      });
+    }
+
     async function loadPortfolioData() {
       // 1. Cek jika halaman dibuka dari tombol "Pratinjau Hasil" di /update
       const previewEl = document.getElementById('portfolio-preview-data');
       if (previewEl && previewEl.textContent.trim()) {
         try {
-          portfolioData = normalizePortfolioPayload(JSON.parse(previewEl.textContent.trim()));
-          return true;
+          const parsed = parsePortfolioJsonText(previewEl.textContent);
+          if (parsed) {
+            portfolioData = normalizePortfolioPayload(parsed);
+            return true;
+          }
         } catch (e) {
           console.error('Gagal membaca data pratinjau:', e);
         }
       }
 
-      // 2. Muat data eksternal dari update/portfolio-data.json (cache-busted)
-      const bust = Date.now();
-      for (const path of DATA_JSON_CANDIDATES) {
-        try {
-          const url = new URL(path, window.location.href);
-          url.searchParams.set('_', String(bust));
-          const res = await fetch(url.href, { cache: 'no-store' });
-          if (!res.ok) continue;
-          const parsed = await res.json();
-          portfolioData = normalizePortfolioPayload(parsed);
-          return true;
-        } catch (e) {
-          // Lanjut ke kandidat path berikutnya
+      const isFileProto = window.location.protocol === 'file:';
+
+      // 2. Jika dibuka langsung lewat file:// lokal, muat fallback JS lokal terlebih dahulu (bebas CORS)
+      if (isFileProto) {
+        for (const jsRel of ['./update/portfolio-data.js', './portfolio-data.js']) {
+          const scriptData = await loadScriptDataFallback(jsRel);
+          if (scriptData) {
+            portfolioData = normalizePortfolioPayload(scriptData);
+            return true;
+          }
+        }
+        for (const rel of ['./update/portfolio-data.json', './portfolio-data.json']) {
+          const parsed = await loadJsonViaXhr(rel);
+          if (parsed) {
+            portfolioData = normalizePortfolioPayload(parsed);
+            return true;
+          }
+        }
+      } else {
+        // 3. Mode server (GitHub Pages / localhost / hosting): prioritaskan fetch JSON terbaru (cache-busted)
+        const candidates = getPortfolioJsonCandidates();
+        const bust = Date.now();
+        for (const baseHref of candidates) {
+          try {
+            const url = new URL(baseHref);
+            url.searchParams.set('_', String(bust));
+            let res = await fetch(url.href, { cache: 'no-store' });
+            if (!res.ok) {
+              res = await fetch(baseHref, { cache: 'no-store' });
+            }
+            if (!res.ok) continue;
+            const parsed = parsePortfolioJsonText(await res.text());
+            if (parsed) {
+              portfolioData = normalizePortfolioPayload(parsed);
+              return true;
+            }
+          } catch (e) {
+            // Lanjut ke kandidat berikutnya
+          }
+        }
+
+        // Fallback XHR pada server tertentu
+        for (const rel of ['./update/portfolio-data.json', '/update/portfolio-data.json']) {
+          const parsed = await loadJsonViaXhr(rel + '?_=' + bust);
+          if (parsed) {
+            portfolioData = normalizePortfolioPayload(parsed);
+            return true;
+          }
+        }
+
+        // Fallback terakhir jika JSON tidak dapat diakses
+        for (const jsRel of ['./update/portfolio-data.js', '/update/portfolio-data.js']) {
+          const scriptData = await loadScriptDataFallback(jsRel + '?_=' + bust);
+          if (scriptData) {
+            portfolioData = normalizePortfolioPayload(scriptData);
+            return true;
+          }
         }
       }
 
-      console.error('Gagal memuat ./update/portfolio-data.json dari server.');
+      console.error('Gagal memuat update/portfolio-data.json.');
       return false;
     }
 
