@@ -291,6 +291,31 @@
       "liveUrl": "",
       "repoUrl": "",
       "theme": "taupe"
+    },
+    {
+      "id": "p1798590485359",
+      "title": "Monochorme without u",
+      "category": "Photography",
+      "year": "2023",
+      "role": "Photographer",
+      "shortDesc": "Monochorme without u is",
+      "summary": "Monochorme without u is my picture when i was single",
+      "tech": [
+        "Kamera Mirrorless",
+        "Adobe Lightroom"
+      ],
+      "highlights": [
+        "Black and white"
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/farisasyarie/farisasyarie.github.io/main/img/photo-02.jpg",
+      "gallery": [
+        "https://raw.githubusercontent.com/farisasyarie/farisasyarie.github.io/main/img/photo-03.jpg",
+        "https://raw.githubusercontent.com/farisasyarie/farisasyarie.github.io/main/img/photo-04.jpg",
+        "https://raw.githubusercontent.com/farisasyarie/farisasyarie.github.io/main/img/photo-05.jpg"
+      ],
+      "liveUrl": "",
+      "repoUrl": "",
+      "theme": "blue"
     }
   ],
   "timeline": [
